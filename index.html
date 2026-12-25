@@ -2,45 +2,496 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Nộp Minh Chứng Điểm Rèn Luyện - Khoa QLĐĐ & BĐS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
     body {
-      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background-color: #f0f4f8;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      margin: 0;
-      background: #f0f4f8;
-      color: #0f5132;
-      text-align: center;
-      padding: 16px;
     }
-    a {
-      margin-top: 12px;
-      padding: 10px 20px;
+    .header-bar {
+      background: linear-gradient(135deg, #0f5132, #198754);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .header-title { font-weight: 700; font-size: 15px; margin: 0; }
+    .header-sub { font-size: 11px; opacity: 0.9; }
+    .btn-lock-top {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 6px 14px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn-lock-top:hover { background: #fff; color: #0f5132; }
+    .btn-refresh-top {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 6px 14px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .org-branding {
+      text-align: center;
+      padding: 18px 12px 6px 12px;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+    .logo-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .logo-row img { height: 54px; width: auto; object-fit: contain; }
+    .org-line-1 { font-weight: 700; font-size: 12.5px; color: #1e293b; text-transform: uppercase; }
+    .org-line-2 { font-weight: 800; font-size: 13.5px; color: #0f5132; text-transform: uppercase; }
+
+    .main-container {
+      max-width: 680px;
+      width: 100%;
+      margin: 14px auto 28px auto;
+      padding: 0 14px;
+      flex: 1;
+    }
+    .card-box {
+      background: #fff;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+      border: 1px solid #e2e8f0;
+    }
+    .status-box {
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      border: 1px solid #6ee7b7;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .note-warning-box {
+      background: #fff7ed;
+      border: 1.5px solid #fb923c;
+      border-left: 5px solid #ea580c;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+      color: #7c2d12;
+      line-height: 1.55;
+    }
+    .criteria-item {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      background: #f8fafc;
+    }
+    .criteria-item:hover { border-color: #198754; background: #f0fdf4; }
+    .criteria-item.checked {
+      border-color: #059669;
+      background: #ecfdf5;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.12);
+    }
+    .criteria-code {
+      display: inline-block;
       background: #0f5132;
       color: #fff;
-      text-decoration: none;
-      border-radius: 8px;
-      font-weight: 600;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+    .download-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .zalo-support-box {
+      margin-top: 18px;
+      padding: 11px 14px;
+      background-color: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      font-size: 12.5px;
+      color: #334155;
+      text-align: center;
+    }
+    .zalo-link { color: #0068ff; font-weight: 700; text-decoration: none; }
+    .swal2-popup { border-radius: 18px !important; }
+    @media (max-width: 480px) {
+      .header-bar { flex-wrap: wrap; padding: 10px 12px; }
+      .header-title { font-size: 13px; }
+      .logo-row img { height: 46px; }
+      .card-box { padding: 16px 14px; }
     }
   </style>
-  <script>
-    const GAS_URL = "https://script.google.com/macros/s/AKfycbw-VzbqtxNJ5i43iAk9cg_XcWfybzH843K3cishNpINSSTGcdCMoY4nnX-IF5ZZbnVFNQ/exec";
-    const params = window.location.search || "";
-    window.location.replace(GAS_URL + params);
-  </script>
 </head>
 <body>
-  <div>Đang chuyển hướng đến Hệ thống nộp minh chứng...</div>
-  <a id="manual-link" href="https://script.google.com/macros/s/AKfycbw-VzbqtxNJ5i43iAk9cg_XcWfybzH843K3cishNpINSSTGcdCMoY4nnX-IF5ZZbnVFNQ/exec">
-    Bấm vào đây nếu trang không tự mở
-  </a>
+
+  <!-- Header -->
+  <div class="header-bar">
+    <div class="d-flex align-items-center gap-2">
+      <div class="bg-white text-success rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; flex-shrink: 0;">
+        <i class="fas fa-file-upload fs-5"></i>
+      </div>
+      <div>
+        <div class="header-title">HỆ THỐNG NỘP MINH CHỨNG ĐIỂM RÈN LUYỆN</div>
+        <div class="header-sub">Hỗ trợ Ban cán sự &amp; Bí thư chi đoàn kiểm tra, chấm điểm</div>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-2 ms-auto">
+      <button class="btn btn-refresh-top" onclick="loadConfig(true)">
+        <i class="fas fa-sync-alt"></i><span>Làm mới</span>
+      </button>
+      <a class="btn btn-lock-top" href="admin.html">
+        <i class="fas fa-lock"></i><span>Đăng nhập</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Bộ 3 Logo -->
+  <div class="org-branding">
+    <div class="logo-row">
+      <img src="https://lh3.googleusercontent.com/d/1MwYCHSnjLRJJXb3B15A99RMeVRevMBrk" alt="Logo Đoàn">
+      <img src="https://lh3.googleusercontent.com/d/1WwszXbv3BdV1Rh1HznXIkg_WLz1k5n6z" alt="Logo Khoa QLĐĐ & BĐS">
+      <img src="https://lh3.googleusercontent.com/d/1LDp2Qz_uaG-JFwjt7XD8wFzAzidqhTrI" alt="Logo Hội SV">
+    </div>
+    <div class="org-line-1">TRƯỜNG ĐẠI HỌC NÔNG LÂM THÀNH PHỐ HỒ CHÍ MINH</div>
+    <div class="org-line-2">ĐOÀN - HỘI KHOA QUẢN LÝ ĐẤT ĐAI VÀ BẤT ĐỘNG SẢN</div>
+  </div>
+
+  <!-- Khung nội dung chính -->
+  <div class="main-container">
+    <div class="card-box">
+      <div class="text-center mb-3">
+        <h5 class="fw-bold text-dark mb-0"><i class="fas fa-clipboard-check text-success me-1"></i> NỘP MINH CHỨNG CHẤM ĐIỂM RÈN LUYỆN</h5>
+      </div>
+
+      <!-- Trạng thái đợt nộp -->
+      <div id="config-status-box" class="status-box">
+        <div class="fw-bold text-success" id="config-title"><i class="fas fa-spinner fa-spin me-1"></i> Đang tải trạng thái cổng nộp...</div>
+        <div class="small text-dark mt-1" id="config-time"></div>
+      </div>
+
+      <!-- Nút tải mẫu (tải thẳng file .docx) & hướng dẫn -->
+      <div class="download-btn-row">
+        <a href="https://docs.google.com/document/d/1D1hRjxJQD090Uzex--hakZoRlfnjYwPu/export?format=docx"
+           download="GIAY_XAC_NHAN_HOAT_DONG_SV.docx"
+           class="btn btn-outline-primary btn-sm fw-bold flex-fill py-2 rounded-3">
+          <i class="fas fa-file-word me-1"></i> Tải mẫu giấy xác nhận
+        </a>
+        <a href="https://drive.google.com/file/d/1Ez0TcSB6Apfkuyfx-HxwunOat_JrkYw_/view?usp=sharing"
+           target="_blank"
+           class="btn btn-outline-success btn-sm fw-bold flex-fill py-2 rounded-3">
+          <i class="fas fa-book-open me-1"></i> Hướng dẫn up minh chứng lên Drive
+        </a>
+      </div>
+
+      <!-- LƯU Ý BẮT BUỘC 2 NƠI -->
+      <div class="note-warning-box">
+        <div class="fw-bold text-uppercase mb-1"><i class="fas fa-exclamation-triangle me-1"></i> Lưu ý bắt buộc (Đọc kỹ trước khi nộp):</div>
+        <ul class="mb-0 ps-3">
+          <li>Sinh viên <b>BẮT BUỘC phải dán link minh chứng ở CẢ 2 NƠI</b>:
+            <br>1. Trên <b>trang tự chấm điểm rèn luyện</b> của cá nhân sinh viên.
+            <br>2. Trên <b>trang web này</b> (để Ban cán sự lớp / Bí thư chi đoàn dễ kiểm tra và chấm).
+            <br><span class="text-danger fw-bold">Tránh trường hợp chỉ nộp 1 nơi sẽ không được cộng điểm!</span>
+          </li>
+          <li class="mt-1">Ảnh chụp <b>giấy xác nhận sau khi đã được ký</b> phải <b>up chung vào cùng thư mục/file Google Drive minh chứng</b> nộp tại đây.</li>
+          <li class="mt-1">Hãy bật quyền chia sẻ Drive: <b>"Bất kỳ ai có đường liên kết đều có thể xem"</b>.</li>
+        </ul>
+      </div>
+
+      <!-- Form nộp minh chứng -->
+      <form id="evidence-form" onsubmit="event.preventDefault(); submitForm();">
+        <!-- Bước 1: Chỉ nhập MSSV để tra cứu -->
+        <div class="mb-3">
+          <label class="form-label small fw-bold"><i class="fas fa-id-card text-success me-1"></i> Nhập MSSV để kiểm tra thông tin *</label>
+          <div class="input-group">
+            <input type="text" id="sv-mssv" class="form-control fw-bold" placeholder="VD: 24124226"
+                   onkeydown="if(event.key==='Enter'){event.preventDefault(); lookupStudent();}" required>
+            <button type="button" class="btn btn-success fw-bold px-3" onclick="lookupStudent()">
+              <i class="fas fa-search me-1"></i> Tra cứu
+            </button>
+          </div>
+          <div id="lookup-msg" class="small mt-1 fw-semibold"></div>
+        </div>
+
+        <!-- Khung thông tin SV tự hiện ra (ẩn cho tới khi tìm thấy MSSV) -->
+        <div id="student-info-card" class="d-none mb-3 p-3 rounded-3" style="background:#f0fdf4; border:1.5px solid #86efac;">
+          <div class="row g-2 small">
+            <div class="col-md-4"><span class="text-muted">MSSV:</span> <b id="show-mssv" class="text-success"></b></div>
+            <div class="col-md-5"><span class="text-muted">Họ tên:</span> <b id="show-hoten" class="text-dark"></b></div>
+            <div class="col-md-3"><span class="text-muted">Lớp:</span> <b id="show-lop" class="text-primary"></b></div>
+          </div>
+          <input type="hidden" id="sv-hoten">
+          <input type="hidden" id="sv-lop">
+        </div>
+
+        <!-- Bước 2: Hỏi có nộp giấy xác nhận không -->
+        <div id="evidence-fields" class="d-none">
+          <div class="mb-3 p-3 rounded-3" style="background:#f8fafc; border:1.5px solid #cbd5e1;">
+            <label class="form-label small fw-bold text-dark mb-2">
+              <i class="fas fa-file-signature text-success me-1"></i> Bạn có nộp giấy xác nhận không? *
+            </label>
+            <div class="d-flex flex-wrap gap-3">
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="hasConfirmDoc" id="doc-yes" value="yes" onchange="toggleConfirmDoc()">
+                <label class="form-check-label small fw-semibold" for="doc-yes">Có nộp giấy xác nhận</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="hasConfirmDoc" id="doc-no" value="no" onchange="toggleConfirmDoc()">
+                <label class="form-check-label small fw-semibold" for="doc-no">Không (chỉ up link minh chứng)</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 mục tích chọn (CHỈ hiện khi chọn "Có") -->
+          <div id="criteria-list-wrap" class="d-none">
+            <label class="form-label small fw-bold text-success mb-2">
+              <i class="fas fa-check-square me-1"></i> Tích chọn các mục có trong giấy xác nhận của bạn:
+            </label>
+
+            <label class="criteria-item d-flex align-items-start gap-2" id="wrap-nckh">
+              <input type="checkbox" class="form-check-input mt-1 flex-shrink-0" id="chk-nckh" onchange="toggleWrap('wrap-nckh', this)">
+              <div class="small">
+                <div><span class="criteria-code">2.2</span><b>Tham gia Nghiên cứu khoa học (NCKH)</b> <span class="badge bg-light text-dark border">Tối đa 5đ</span></div>
+                <div class="text-muted">Có minh chứng đã tham gia NCKH <i>(theo mẫu đính kèm)</i>.</div>
+              </div>
+            </label>
+
+            <label class="criteria-item d-flex align-items-start gap-2" id="wrap-clb">
+              <input type="checkbox" class="form-check-input mt-1 flex-shrink-0" id="chk-clb" onchange="toggleWrap('wrap-clb', this)">
+              <div class="small">
+                <div><span class="criteria-code">2.2</span><b>Tham gia CLB / Tổ / Đội / Nhóm</b> <span class="badge bg-light text-dark border">Tối đa 5đ</span></div>
+                <div class="text-muted">Câu lạc bộ học thuật (thay bằng CLB/Tổ/Đội - Nhóm): có giấy xác nhận tham gia của đơn vị <i>(theo mẫu đính kèm)</i>.</div>
+              </div>
+            </label>
+
+            <label class="criteria-item d-flex align-items-start gap-2" id="wrap-chucvu">
+              <input type="checkbox" class="form-check-input mt-1 flex-shrink-0" id="chk-chucvu" onchange="toggleWrap('wrap-chucvu', this)">
+              <div class="small">
+                <div><span class="criteria-code">5.2</span><b>Chức vụ (Ủy viên, BT/PBT chi bộ, BCS lớp, cán bộ Đoàn - Hội, BCN CLB/đội/nhóm)</b> <span class="badge bg-light text-dark border">10đ</span></div>
+                <div class="text-muted">Hoàn thành tốt nhiệm vụ trở lên, được cố vấn học tập, tổ chức Đoàn, Hội hoặc đơn vị phụ trách xác nhận <i>(theo mẫu đính kèm)</i>.</div>
+              </div>
+            </label>
+
+            <label class="criteria-item d-flex align-items-start gap-2" id="wrap-hotro">
+              <input type="checkbox" class="form-check-input mt-1 flex-shrink-0" id="chk-hotro" onchange="toggleWrap('wrap-hotro', this)">
+              <div class="small">
+                <div><span class="criteria-code">5.3</span><b>Hỗ trợ và tham gia tích cực hoạt động chung của lớp, khoa, trường</b> <span class="badge bg-light text-dark border">5đ</span></div>
+                <div class="text-muted">Được 1 trong các đơn vị xác nhận <i>(theo mẫu đính kèm)</i>.</div>
+              </div>
+            </label>
+          </div>
+
+          <div class="mb-3 mt-3">
+            <label class="form-label small fw-bold"><i class="fab fa-google-drive text-primary me-1"></i> Link Google Drive minh chứng *</label>
+            <input type="url" id="sv-link" class="form-control" placeholder="https://drive.google.com/drive/folders/..." required>
+            <div class="form-text">Chứa tất cả file minh chứng &amp; ảnh chụp giấy xác nhận đã ký.</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-bold">Ghi chú thêm cho Ban cán sự (không bắt buộc)</label>
+            <textarea id="sv-ghichu" class="form-control" rows="2" placeholder="VD: Em có tham gia 2 hội thảo và làm thành viên CLB..."></textarea>
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" id="btn-submit-mc" class="btn btn-success fw-bold py-3 rounded-3">
+              <i class="fas fa-paper-plane me-1"></i> Gửi / Cập nhật Minh chứng
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div class="zalo-support-box">
+        <i class="fas fa-headset text-primary me-1"></i> Nếu gặp khó khăn khi nộp minh chứng, vui lòng liên hệ Admin qua Zalo:
+        <a href="https://zalo.me/0914065660" target="_blank" class="zalo-link">0914065660</a>
+      </div>
+    </div>
+  </div>
+
   <script>
-    document.getElementById("manual-link").href = GAS_URL + (window.location.search || "");
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw-VzbqtxNJ5i43iAk9cg_XcWfybzH843K3cishNpINSSTGcdCMoY4nnX-IF5ZZbnVFNQ/exec';
+
+    let isStudentVerified = false;
+    let isGateOpen = true;
+
+    async function apiPost(action, data = {}) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, ...data })
+      });
+      return await res.json();
+    }
+
+    function toggleWrap(id, checkbox) {
+      const el = document.getElementById(id);
+      if (checkbox.checked) el.classList.add('checked');
+      else el.classList.remove('checked');
+    }
+
+    function toggleConfirmDoc() {
+      const isYes = document.getElementById('doc-yes').checked;
+      const wrap = document.getElementById('criteria-list-wrap');
+      wrap.classList.toggle('d-none', !isYes);
+
+      if (!isYes) {
+        ['nckh', 'clb', 'chucvu', 'hotro'].forEach(k => {
+          const chk = document.getElementById('chk-' + k);
+          chk.checked = false;
+          document.getElementById('wrap-' + k).classList.remove('checked');
+        });
+      }
+    }
+
+    async function lookupStudent() {
+      const mssv = document.getElementById('sv-mssv').value.trim().toUpperCase();
+      const msg = document.getElementById('lookup-msg');
+      const card = document.getElementById('student-info-card');
+      const fields = document.getElementById('evidence-fields');
+
+      if (!mssv) {
+        msg.className = 'small mt-1 fw-semibold text-danger';
+        msg.innerText = 'Vui lòng nhập MSSV trước khi tra cứu!';
+        return;
+      }
+
+      msg.className = 'small mt-1 fw-semibold text-muted';
+      msg.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Đang kiểm tra MSSV...';
+      card.classList.add('d-none');
+      fields.classList.add('d-none');
+      isStudentVerified = false;
+
+      try {
+        const res = await apiPost('lookupStudent', { mssv });
+        if (res && res.found) {
+          isStudentVerified = true;
+          document.getElementById('show-mssv').innerText = res.mssv;
+          document.getElementById('show-hoten').innerText = res.hoTen;
+          document.getElementById('show-lop').innerText = res.lop;
+          document.getElementById('sv-hoten').value = res.hoTen;
+          document.getElementById('sv-lop').value = res.lop;
+
+          msg.className = 'small mt-1 fw-semibold text-success';
+          msg.innerHTML = '<i class="fas fa-check-circle me-1"></i> Đã tìm thấy thông tin sinh viên. Vui lòng chọn mục xác nhận và dán link Drive bên dưới.';
+          card.classList.remove('d-none');
+          fields.classList.remove('d-none');
+          document.getElementById('btn-submit-mc').disabled = !isGateOpen;
+        } else {
+          msg.className = 'small mt-1 fw-semibold text-danger';
+          msg.innerHTML = '<i class="fas fa-times-circle me-1"></i> Không tìm thấy MSSV này trong danh sách khoa. Vui lòng kiểm tra lại!';
+        }
+      } catch (err) {
+        msg.className = 'small mt-1 fw-semibold text-danger';
+        msg.innerHTML = '<i class="fas fa-exclamation-circle me-1"></i> Lỗi kết nối máy chủ. Vui lòng thử lại!';
+      }
+    }
+
+    async function loadConfig(showToast = false) {
+      const box = document.getElementById('config-status-box');
+      const title = document.getElementById('config-title');
+      const timeEl = document.getElementById('config-time');
+      const btn = document.getElementById('btn-submit-mc');
+
+      try {
+        const cfg = await apiPost('getConfig');
+        isGateOpen = !!cfg.isOpenNow;
+        if (cfg.isOpenNow) {
+          box.style.background = 'linear-gradient(135deg, #ecfdf5, #d1fae5)';
+          box.style.borderColor = '#6ee7b7';
+          title.className = 'fw-bold text-success';
+          title.innerHTML = `<i class="fas fa-door-open me-1"></i> ${cfg.tenDot} — ĐANG MỞ`;
+          if (btn) btn.disabled = false;
+        } else {
+          box.style.background = '#fef2f2';
+          box.style.borderColor = '#fecaca';
+          title.className = 'fw-bold text-danger';
+          title.innerHTML = `<i class="fas fa-lock me-1"></i> ${cfg.statusMessage}`;
+          if (btn) btn.disabled = true;
+        }
+        timeEl.innerHTML = `<i class="far fa-clock me-1"></i> Thời gian: <b>${cfg.startDisplay}</b> đến <b>${cfg.endDisplay}</b>`;
+        if (showToast) {
+          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Đã làm mới!', showConfirmButton: false, timer: 1500 });
+        }
+      } catch (err) {
+        title.className = 'fw-bold text-danger';
+        title.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i> Không thể kết nối máy chủ dữ liệu.';
+      }
+    }
+
+    async function submitForm() {
+      if (!isStudentVerified) {
+        return Swal.fire({ icon: 'warning', title: 'Chưa tra cứu MSSV', text: 'Vui lòng nhập MSSV và bấm nút Tra cứu trước!', confirmButtonColor: '#0f5132' });
+      }
+
+      const isYes = document.getElementById('doc-yes').checked;
+      const isNo = document.getElementById('doc-no').checked;
+      if (!isYes && !isNo) {
+        return Swal.fire({ icon: 'warning', title: 'Chưa trả lời câu hỏi', text: 'Vui lòng chọn bạn có nộp giấy xác nhận hay không!', confirmButtonColor: '#0f5132' });
+      }
+
+      const payload = {
+        mssv: document.getElementById('sv-mssv').value.trim(),
+        hoTen: document.getElementById('sv-hoten').value.trim(),
+        lop: document.getElementById('sv-lop').value,
+        mucNCKH: isYes && document.getElementById('chk-nckh').checked,
+        mucCLB: isYes && document.getElementById('chk-clb').checked,
+        mucChucVu: isYes && document.getElementById('chk-chucvu').checked,
+        mucHoTro: isYes && document.getElementById('chk-hotro').checked,
+        linkDrive: document.getElementById('sv-link').value.trim(),
+        ghiChu: document.getElementById('sv-ghichu').value.trim()
+      };
+
+      if (isYes && !payload.mucNCKH && !payload.mucCLB && !payload.mucChucVu && !payload.mucHoTro) {
+        return Swal.fire({ icon: 'warning', title: 'Chưa chọn mục xác nhận', text: 'Bạn đã chọn "Có nộp giấy xác nhận", vui lòng tích ít nhất 1 mục!', confirmButtonColor: '#0f5132' });
+      }
+
+      Swal.fire({ title: 'Đang lưu minh chứng...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+      try {
+        const res = await apiPost('submitEvidence', { payload });
+        if (res.success) {
+          Swal.fire({ icon: 'success', title: 'Nộp thành công!', text: res.message, confirmButtonColor: '#0f5132' });
+        } else {
+          Swal.fire({ icon: 'error', title: 'Không thể nộp', text: res.message, confirmButtonColor: '#0f5132' });
+        }
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Lỗi kết nối', text: 'Không thể gửi dữ liệu lên máy chủ. Vui lòng thử lại!', confirmButtonColor: '#0f5132' });
+      }
+    }
+
+    window.onload = () => loadConfig(false);
   </script>
 </body>
 </html>
