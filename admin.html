@@ -2,31 +2,630 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Quản Trị Minh Chứng ĐRL - Khoa QLĐĐ & BĐS</title>
-  <link rel="icon" href="https://lh3.googleusercontent.com/d/1WwszXbv3BdV1Rh1HznXIkg_WLz1k5n6z" type="image/png">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #f4f6f9;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-    iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
+    body { background-color: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; overflow-x: hidden; }
+    .top-nav { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 10px 24px 10px 36px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+    .brand-title { font-weight: 700; font-size: 16px; color: #1f2937; }
+    .status-banner { background: #0f5132; color: #fff; padding: 8px 24px 8px 36px; font-size: 13px; }
+    .panel-box { background: #fff; border-radius: 18px; padding: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.05); margin-bottom: 20px; border: 1px solid #eef2f6; }
+    .form-control, .form-select, .btn { border-radius: 12px !important; }
+    .btn-pill-soft { border-radius: 50px !important; padding: 6px 15px !important; font-weight: 600 !important; font-size: 13px !important; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+    .admin-user-pill { display: inline-flex; align-items: center; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 50px; padding: 5px 14px; font-size: 13px; font-weight: 700; color: #064e3b; }
+    .pill-divider { width: 1px; height: 16px; background: #6ee7b7; margin: 0 10px; }
+    .btn-logout-icon { background: transparent; border: none; color: #ef4444; cursor: pointer; font-size: 15px; }
+    .login-overlay { position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a, #1e293b); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .login-portal-card { background: #fff; width: 100%; max-width: 410px; border-radius: 24px; padding: 30px 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
+
+    /* Auto-hide Sidebar bên trái */
+    .hover-sidebar-zone { position: fixed; top: 0; left: 0; height: 100vh; width: 22px; z-index: 2500; transition: width 0.28s; }
+    .hover-sidebar-zone:hover { width: 295px; }
+    .sidebar-edge-handle { position: absolute; top: 0; left: 0; width: 14px; height: 100%; background: linear-gradient(180deg, #0f172a, #1d4ed8, #059669); border-top-right-radius: 10px; border-bottom-right-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 10px; cursor: pointer; }
+    .hover-sidebar-zone:hover .sidebar-edge-handle { opacity: 0; pointer-events: none; }
+    .blue-sidebar-drawer { position: absolute; top: 0; left: 0; width: 295px; height: 100vh; background: linear-gradient(180deg, #0f172a, #1e293b); color: #fff; padding: 20px 14px; border-top-right-radius: 22px; border-bottom-right-radius: 22px; transform: translateX(-100%); transition: transform 0.28s; display: flex; flex-direction: column; }
+    .hover-sidebar-zone:hover .blue-sidebar-drawer { transform: translateX(0); }
+    .sidebar-header-title { font-weight: 800; font-size: 14px; text-transform: uppercase; padding: 6px 10px 14px 10px; border-bottom: 1px solid rgba(255,255,255,0.16); margin-bottom: 16px; display: flex; align-items: center; gap: 9px; }
+    .sidebar-nav-btn { width: 100%; text-align: left; color: #fff; border: 2px solid transparent; border-radius: 16px; padding: 12px 14px; margin-bottom: 11px; font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 12px; cursor: pointer; opacity: 0.88; transition: all 0.2s; }
+    .sidebar-nav-btn:hover, .sidebar-nav-btn.active { opacity: 1; border-color: #fff; transform: translateX(5px); }
+    .nav-icon-badge { width: 32px; height: 32px; border-radius: 10px; background: rgba(255,255,255,0.24); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .nav-color-1 { background: linear-gradient(135deg, #10b981, #059669); }
+    .nav-color-2 { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .nav-color-3 { background: linear-gradient(135deg, #06b6d4, #0891b2); }
+    .admin-section-pane { display: none; }
+    .admin-section-pane.active { display: block; }
+    .table-responsive { border-radius: 14px; border: 1px solid #e5e7eb; }
+    .badge { border-radius: 50px !important; }
   </style>
 </head>
 <body>
-  <iframe
-    src="https://script.google.com/macros/s/AKfycbw-VzbqtxNJ5i43iAk9cg_XcWfybzH843K3cishNpINSSTGcdCMoY4nnX-IF5ZZbnVFNQ/exec?page=admin"
-    allow="clipboard-read; clipboard-write"
-    allowfullscreen>
-  </iframe>
+
+  <!-- Màn hình đăng nhập -->
+  <div id="login-screen" class="login-overlay">
+    <div class="login-portal-card">
+      <div class="text-center mb-4">
+        <div class="badge bg-success p-3 rounded-circle mb-2"><i class="fas fa-user-shield fs-4"></i></div>
+        <h5 class="fw-bold text-dark mb-1">QUẢN TRỊ MINH CHỨNG ĐRL</h5>
+        <p class="text-muted small mb-0">Đăng nhập bằng tài khoản P0 hoặc Bí thư chi đoàn (P1)</p>
+      </div>
+      <form onsubmit="event.preventDefault(); submitLogin();">
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Email *</label>
+          <input type="email" id="cred-email" class="form-control" placeholder="Nhập email được cấp" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-bold">Mật khẩu *</label>
+          <input type="password" id="cred-pass" class="form-control" placeholder="Nhập mật khẩu" required>
+        </div>
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" id="remember-me-chk" checked>
+          <label class="form-check-label small text-secondary fw-semibold" for="remember-me-chk">Ghi nhớ đăng nhập</label>
+        </div>
+        <button type="submit" class="btn btn-success w-100 fw-bold py-2"><i class="fas fa-sign-in-alt me-1"></i> Đăng nhập</button>
+      </form>
+      <div id="login-err" class="text-danger small text-center mt-3 fw-semibold"></div>
+    </div>
+  </div>
+
+  <!-- Auto-hide Sidebar bên trái -->
+  <div class="hover-sidebar-zone" title="Rê chuột vào để mở Menu">
+    <div class="sidebar-edge-handle"><i class="fas fa-chevron-right"></i></div>
+    <div class="blue-sidebar-drawer">
+      <div class="sidebar-header-title"><i class="fas fa-bars"></i> Danh mục Quản trị</div>
+
+      <button type="button" class="sidebar-nav-btn nav-color-1 active" id="nav-btn-evidence" onclick="switchSection('tab-evidence', this)">
+        <span class="nav-icon-badge"><i class="fas fa-folder-open"></i></span>
+        <span>Quản lý minh chứng của lớp</span>
+      </button>
+
+      <button type="button" class="sidebar-nav-btn nav-color-2 d-none" id="nav-btn-config" onclick="switchSection('tab-config', this)">
+        <span class="nav-icon-badge"><i class="fas fa-clock"></i></span>
+        <span>Cài giờ nộp minh chứng</span>
+      </button>
+
+      <button type="button" class="sidebar-nav-btn nav-color-3 d-none" id="nav-btn-admins" onclick="switchSection('tab-admins', this)">
+        <span class="nav-icon-badge"><i class="fas fa-user-shield"></i></span>
+        <span>Quản trị viên &amp; Cấp quyền</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Top Nav -->
+  <div class="top-nav d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <div class="brand-title" id="admin-welcome">Cổng Quản Trị Minh Chứng ĐRL</div>
+      <span class="badge bg-primary mt-1" id="current-section-label">Quản lý minh chứng của lớp</span>
+    </div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <a class="btn btn-pill-soft btn-outline-primary" href="index.html">
+        <i class="fas fa-external-link-alt"></i> Trang Sinh viên
+      </a>
+      <button type="button" class="btn btn-pill-soft btn-light border" onclick="loadAdminData()">
+        <i class="fas fa-sync-alt"></i> Làm mới
+      </button>
+      <div class="admin-user-pill">
+        <span id="logged-email-display"></span>
+        <span class="pill-divider d-none" id="p1-pass-divider"></span>
+        <button type="button" class="btn btn-sm btn-warning py-0 px-2 fw-bold d-none" id="btn-p1-pass" onclick="openChangePasswordModal()" style="font-size:12px;">Đổi MK</button>
+        <span class="pill-divider"></span>
+        <button type="button" class="btn-logout-icon" onclick="logoutAdmin()" title="Đăng xuất"><i class="fas fa-power-off"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-banner">
+    <i class="fas fa-info-circle me-1"></i> Rê chuột vào thanh màu bên trái để chuyển mục quản trị.
+  </div>
+
+  <div class="container-fluid ps-4 pe-4 py-3">
+
+    <!-- MỤC 1: QUẢN LÝ MINH CHỨNG CỦA LỚP -->
+    <div class="admin-section-pane active" id="tab-evidence">
+      <div class="panel-box">
+        <div class="row g-2 align-items-end mb-3 pb-3 border-bottom">
+          <div class="col-md-2" id="filter-lop-wrap">
+            <label class="form-label small fw-bold text-primary">Lọc theo Lớp:</label>
+            <select id="filter-lop" class="form-select form-select-sm fw-semibold" onchange="renderEvidenceTable()">
+              <option value="ALL">-- Tất cả lớp --</option>
+              <option value="DH24QL">DH24QL</option>
+              <option value="DH24QD">DH24QD</option>
+              <option value="DH24DC">DH24DC</option>
+              <option value="DH24TB">DH24TB</option>
+              <option value="DH25QL">DH25QL</option>
+              <option value="DH25QLC">DH25QLC</option>
+              <option value="DH25QD">DH25QD</option>
+              <option value="DH25DC">DH25DC</option>
+              <option value="DH25TB">DH25TB</option>
+              <option value="DH26QL">DH26QL</option>
+              <option value="DH26TB">DH26TB</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold text-primary">Trạng thái nộp:</label>
+            <select id="filter-status" class="form-select form-select-sm fw-semibold" onchange="renderEvidenceTable()">
+              <option value="ALL">Tất cả SV</option>
+              <option value="SUBMITTED">Đã nộp</option>
+              <option value="MISSING">Chưa nộp</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold text-primary">Tìm MSSV / Họ tên:</label>
+            <input type="text" id="search-mc" class="form-control form-control-sm" placeholder="Nhập MSSV hoặc tên..." oninput="renderEvidenceTable()">
+          </div>
+          <div class="col-md-5 text-md-end d-flex justify-content-md-end align-items-center flex-wrap gap-2">
+            <span class="badge bg-success py-2 px-3" id="count-mc-badge">Đã nộp: 0 / 0 SV</span>
+            <span class="badge bg-danger py-2 px-3" id="count-miss-badge">Chưa nộp: 0 SV</span>
+            <button type="button" class="btn btn-success btn-sm fw-bold px-3" onclick="exportEvidenceExcel()">
+              <i class="fas fa-file-excel me-1"></i> Tải DS lớp (.xlsx)
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive" style="max-height: 540px; overflow-y: auto;">
+          <table class="table table-sm table-bordered table-hover small align-middle text-center mb-0">
+            <thead class="table-light sticky-top">
+              <tr>
+                <th>STT</th>
+                <th>Thời gian nộp</th>
+                <th>MSSV</th>
+                <th>Họ tên</th>
+                <th>Lớp</th>
+                <th>2.2 NCKH</th>
+                <th>2.2 CLB</th>
+                <th>5.2 Chức vụ</th>
+                <th>5.3 Hỗ trợ</th>
+                <th>Link Drive</th>
+                <th>Ghi chú</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="evidence-tbody">
+              <tr><td colspan="12" class="text-muted py-4">Đang tải dữ liệu...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MỤC 2: CÀI GIỜ NỘP MINH CHỨNG (P0 - FULL MÀN HÌNH) -->
+    <div class="admin-section-pane" id="tab-config">
+      <div class="panel-box w-100">
+        <h6 class="fw-bold text-warning mb-3"><i class="fas fa-clock me-1"></i> Cài đặt thời gian mở / đóng cổng nộp minh chứng</h6>
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Tên đợt nộp minh chứng</label>
+          <input type="text" id="cfg-name" class="form-control" value="Đợt nộp minh chứng Điểm rèn luyện">
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-bold">Trạng thái cổng</label>
+            <select id="cfg-status" class="form-select fw-bold">
+              <option value="Đang mở">Đang mở</option>
+              <option value="Đã đóng">Đã đóng</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold text-success">Thời gian bắt đầu</label>
+            <input type="datetime-local" id="cfg-start" class="form-control">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold text-danger">Thời gian kết thúc</label>
+            <input type="datetime-local" id="cfg-end" class="form-control">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold">Thông báo phụ (nếu có)</label>
+          <textarea id="cfg-note" class="form-control" rows="3"></textarea>
+        </div>
+        <button type="button" class="btn btn-primary fw-bold px-4" onclick="saveConfig()">
+          <i class="fas fa-save me-1"></i> Lưu cài đặt thời gian
+        </button>
+      </div>
+    </div>
+
+    <!-- MỤC 3: QUẢN TRỊ VIÊN & CẤP QUYỀN (CHỈ P0) -->
+    <div class="admin-section-pane" id="tab-admins">
+      <div class="row g-3">
+        <div class="col-lg-4">
+          <div class="panel-box border border-info">
+            <h6 class="fw-bold text-info mb-3"><i class="fas fa-user-plus me-1"></i> Cấp quyền Bí thư chi đoàn (P1) / P0</h6>
+            <div class="mb-2">
+              <label class="form-label small fw-bold text-success">Nhập nhanh MSSV</label>
+              <div class="input-group input-group-sm">
+                <input type="text" id="adm-quick-mssv" class="form-control" placeholder="VD: 24124226" oninput="autoFillEmail(this.value)">
+                <span class="input-group-text">@st.hcmuaf.edu.vn</span>
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-bold">Email đăng nhập *</label>
+              <input type="email" id="adm-email" class="form-control form-control-sm" placeholder="24124226@st.hcmuaf.edu.vn">
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-bold">Mật khẩu *</label>
+              <input type="text" id="adm-pass" class="form-control form-control-sm" value="Abc@1234">
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-bold">Họ và tên *</label>
+              <input type="text" id="adm-name" class="form-control form-control-sm" placeholder="Nhập họ tên Bí thư">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-bold text-primary">Phân quyền &amp; Lớp phụ trách *</label>
+              <select id="adm-role-lop" class="form-select form-select-sm fw-bold">
+                <option value="P0|ALL">P0 - Toàn quyền hệ thống</option>
+                <option value="P1|DH24QL" selected>P1 - Bí thư lớp DH24QL</option>
+                <option value="P1|DH24QD">P1 - Bí thư lớp DH24QD</option>
+                <option value="P1|DH24DC">P1 - Bí thư lớp DH24DC</option>
+                <option value="P1|DH24TB">P1 - Bí thư lớp DH24TB</option>
+                <option value="P1|DH25QL">P1 - Bí thư lớp DH25QL</option>
+                <option value="P1|DH25QLC">P1 - Bí thư lớp DH25QLC</option>
+                <option value="P1|DH25QD">P1 - Bí thư lớp DH25QD</option>
+                <option value="P1|DH25DC">P1 - Bí thư lớp DH25DC</option>
+                <option value="P1|DH25TB">P1 - Bí thư lớp DH25TB</option>
+                <option value="P1|DH26QL">P1 - Bí thư lớp DH26QL</option>
+                <option value="P1|DH26TB">P1 - Bí thư lớp DH26TB</option>
+              </select>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-secondary btn-sm px-3" onclick="resetAdminForm()">Làm mới</button>
+              <button type="button" class="btn btn-info text-white fw-bold btn-sm flex-grow-1 py-2" onclick="saveAdminAccount()">
+                <i class="fas fa-check-circle me-1"></i> Lưu &amp; Cấp quyền
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-8">
+          <div class="panel-box">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="fw-bold text-dark mb-0"><i class="fas fa-users-cog text-info me-1"></i> Danh sách tài khoản Quản trị</h6>
+              <button type="button" class="btn btn-outline-info btn-sm" onclick="loadAdminsList()"><i class="fas fa-sync-alt me-1"></i> Tải lại</button>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered table-hover small align-middle text-center mb-0">
+                <thead class="table-info">
+                  <tr>
+                    <th>STT</th>
+                    <th>Email</th>
+                    <th>Mật khẩu</th>
+                    <th>Họ tên</th>
+                    <th>Quyền</th>
+                    <th>Lớp phụ trách</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="admins-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw-VzbqtxNJ5i43iAk9cg_XcWfybzH843K3cishNpINSSTGcdCMoY4nnX-IF5ZZbnVFNQ/exec';
+    const ADMIN_KEY = 'hcmuaf_drl_admin_v1';
+
+    let currentRole = 'P1';
+    let currentName = '';
+    let currentEmail = '';
+    let currentLop = '';
+    let allSubmissions = [];
+
+    async function apiPost(action, data = {}) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, ...data })
+      });
+      return await res.json();
+    }
+
+    function toast(icon, title, text = '') {
+      Swal.fire({ icon, title, text, confirmButtonColor: '#0f5132' });
+    }
+
+    async function submitLogin(isAuto = false) {
+      const email = document.getElementById('cred-email').value.trim();
+      const pass = document.getElementById('cred-pass').value.trim();
+      const remember = document.getElementById('remember-me-chk').checked;
+      document.getElementById('login-err').innerText = isAuto ? 'Đang khôi phục phiên...' : 'Đang xác thực...';
+
+      try {
+        const res = await apiPost('verifyAdmin', { email, password: pass });
+        if (res.success) {
+          if (remember) localStorage.setItem(ADMIN_KEY, JSON.stringify({ email, pass, auto: true }));
+          else localStorage.removeItem(ADMIN_KEY);
+          onLoginSuccess(res);
+        } else {
+          document.getElementById('login-err').innerText = res.message;
+          if (isAuto) localStorage.removeItem(ADMIN_KEY);
+        }
+      } catch (err) {
+        document.getElementById('login-err').innerText = 'Lỗi kết nối máy chủ. Vui lòng thử lại!';
+      }
+    }
+
+    function onLoginSuccess(info) {
+      currentRole = info.taiKhoan;
+      currentName = info.hoTen;
+      currentEmail = info.email;
+      currentLop = info.lopPhuTrach;
+
+      document.getElementById('login-screen').style.display = 'none';
+      const lopLabel = currentRole === 'P0' ? 'Tất cả lớp' : `Lớp ${currentLop}`;
+      document.getElementById('admin-welcome').innerHTML = `Tài khoản <span class="text-success">${currentRole}</span> – ${currentName} (${lopLabel})`;
+      document.getElementById('logged-email-display').innerText = `${currentEmail} (${currentRole})`;
+
+      const isP0 = currentRole === 'P0';
+      document.getElementById('nav-btn-config').classList.toggle('d-none', !isP0);
+      document.getElementById('nav-btn-admins').classList.toggle('d-none', !isP0);
+      document.getElementById('filter-lop-wrap').classList.toggle('d-none', !isP0);
+      document.getElementById('btn-p1-pass').classList.toggle('d-none', isP0);
+      document.getElementById('p1-pass-divider').classList.toggle('d-none', isP0);
+
+      loadAdminData();
+      if (isP0) loadAdminsList();
+    }
+
+    function logoutAdmin() {
+      try {
+        const s = JSON.parse(localStorage.getItem(ADMIN_KEY) || '{}');
+        s.auto = false;
+        localStorage.setItem(ADMIN_KEY, JSON.stringify(s));
+      } catch (e) {}
+      switchSection('tab-evidence', document.getElementById('nav-btn-evidence'));
+      document.getElementById('login-screen').style.display = 'flex';
+    }
+
+    function switchSection(id, btn) {
+      document.querySelectorAll('.admin-section-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.sidebar-nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) {
+        btn.classList.add('active');
+        document.getElementById('current-section-label').innerText = btn.innerText.trim();
+      }
+    }
+
+    async function loadAdminData() {
+      try {
+        const data = await apiPost('getAdminAllData', { currentRole, currentLop });
+        allSubmissions = data.submissions || [];
+        renderEvidenceTable();
+
+        const cfg = data.config;
+        if (cfg) {
+          document.getElementById('cfg-name').value = cfg.tenDot || '';
+          document.getElementById('cfg-status').value = cfg.trangThai || 'Đang mở';
+          document.getElementById('cfg-start').value = cfg.startIso || '';
+          document.getElementById('cfg-end').value = cfg.endIso || '';
+          document.getElementById('cfg-note').value = cfg.thongBao || '';
+        }
+      } catch (err) {
+        toast('error', 'Lỗi kết nối', 'Không tải được dữ liệu từ máy chủ!');
+      }
+    }
+
+    function getClassRoster() {
+      const lopSel = currentRole === 'P0' ? document.getElementById('filter-lop').value : currentLop;
+      const kw = document.getElementById('search-mc').value.trim().toLowerCase();
+      return allSubmissions.filter(s => {
+        const matchLop = lopSel === 'ALL' || s.lop === lopSel;
+        const matchKw = !kw || s.mssv.toLowerCase().includes(kw) || s.hoTen.toLowerCase().includes(kw);
+        return matchLop && matchKw;
+      });
+    }
+
+    function getFilteredSubmissions() {
+      const statusSel = document.getElementById('filter-status').value;
+      return getClassRoster().filter(s => {
+        if (statusSel === 'SUBMITTED') return s.daNop;
+        if (statusSel === 'MISSING') return !s.daNop;
+        return true;
+      });
+    }
+
+    function renderEvidenceTable() {
+      const roster = getClassRoster();
+      const submittedCount = roster.filter(s => s.daNop).length;
+      const missingCount = roster.length - submittedCount;
+
+      document.getElementById('count-mc-badge').innerText = `Đã nộp: ${submittedCount} / ${roster.length} SV`;
+      document.getElementById('count-miss-badge').innerText = `Chưa nộp: ${missingCount} SV`;
+
+      const list = getFilteredSubmissions();
+      const tbody = document.getElementById('evidence-tbody');
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="12" class="text-muted py-4">Không có sinh viên nào phù hợp với bộ lọc.</td></tr>';
+        return;
+      }
+
+      const tick = ok => ok ? '<span class="badge bg-success"><i class="fas fa-check"></i></span>' : '—';
+      tbody.innerHTML = list.map((s, idx) => {
+        const rowClass = s.daNop ? '' : 'table-danger bg-opacity-10';
+        const linkCell = s.daNop && s.linkDrive
+          ? `<a href="${s.linkDrive}" target="_blank" class="btn btn-outline-primary btn-sm py-0 px-2"><i class="fab fa-google-drive"></i> Mở</a>`
+          : '—';
+        const statusCell = s.daNop
+          ? `<select class="form-select form-select-sm py-0" style="min-width:115px;" onchange="changeReviewStatus('${s.mssv}', this.value)">
+               <option value="Chờ kiểm tra" ${s.trangThai === 'Chờ kiểm tra' ? 'selected' : ''}>Chờ kiểm tra</option>
+               <option value="Đã cập nhật" ${s.trangThai === 'Đã cập nhật' ? 'selected' : ''}>Đã cập nhật</option>
+               <option value="Hợp lệ" ${s.trangThai === 'Hợp lệ' ? 'selected' : ''}>Hợp lệ</option>
+               <option value="Cần bổ sung" ${s.trangThai === 'Cần bổ sung' ? 'selected' : ''}>Cần bổ sung</option>
+             </select>`
+          : '<span class="badge bg-danger">Chưa nộp</span>';
+
+        return `
+          <tr class="${rowClass}">
+            <td>${idx + 1}</td>
+            <td>${s.thoiGian || '—'}</td>
+            <td class="fw-bold">${s.mssv}</td>
+            <td class="text-start">${s.hoTen}</td>
+            <td><span class="badge bg-info text-dark">${s.lop}</span></td>
+            <td>${s.daNop ? tick(s.mucNCKH) : '—'}</td>
+            <td>${s.daNop ? tick(s.mucCLB) : '—'}</td>
+            <td>${s.daNop ? tick(s.mucChucVu) : '—'}</td>
+            <td>${s.daNop ? tick(s.mucHoTro) : '—'}</td>
+            <td>${linkCell}</td>
+            <td class="text-start">${s.ghiChu || ''}</td>
+            <td>${statusCell}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function changeReviewStatus(mssv, newStatus) {
+      try {
+        const res = await apiPost('updateReviewStatus', { mssv, newStatus, currentRole, currentLop });
+        if (!res.success) toast('error', 'Lỗi', res.message);
+      } catch (err) {
+        toast('error', 'Lỗi kết nối', 'Không thể cập nhật trạng thái!');
+      }
+    }
+
+    function exportEvidenceExcel() {
+      const list = getFilteredSubmissions();
+      if (list.length === 0) return toast('info', 'Danh sách trống', 'Không có dữ liệu để xuất file!');
+      const rows = list.map((s, i) => ({
+        'STT': i + 1,
+        'Thời gian nộp': s.thoiGian || '',
+        'MSSV': s.mssv,
+        'Họ và tên': s.hoTen,
+        'Lớp': s.lop,
+        '2.2 NCKH': s.mucNCKH ? 'Có' : '',
+        '2.2 CLB/Tổ/Đội': s.mucCLB ? 'Có' : '',
+        '5.2 Chức vụ': s.mucChucVu ? 'Có' : '',
+        '5.3 Hỗ trợ': s.mucHoTro ? 'Có' : '',
+        'Link Google Drive': s.linkDrive || '',
+        'Ghi chú SV': s.ghiChu || '',
+        'Trạng thái': s.daNop ? s.trangThai : 'Chưa nộp'
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'MinhChungDRL');
+      const nameTag = currentRole === 'P0' ? document.getElementById('filter-lop').value : currentLop;
+      XLSX.writeFile(wb, `MinhChungDRL_${nameTag}.xlsx`);
+    }
+
+    async function saveConfig() {
+      const cfg = {
+        tenDot: document.getElementById('cfg-name').value.trim(),
+        trangThai: document.getElementById('cfg-status').value,
+        startTime: document.getElementById('cfg-start').value,
+        endTime: document.getElementById('cfg-end').value,
+        thongBao: document.getElementById('cfg-note').value.trim()
+      };
+      try {
+        const res = await apiPost('saveConfig', { cfg, currentRole });
+        toast(res.success ? 'success' : 'error', res.success ? 'Thành công' : 'Lỗi', res.message);
+      } catch (err) {
+        toast('error', 'Lỗi kết nối', 'Không lưu được cấu hình!');
+      }
+    }
+
+    // Quản lý tài khoản P0/P1
+    function autoFillEmail(val) {
+      const v = val.trim().toLowerCase();
+      document.getElementById('adm-email').value = v ? (v.includes('@') ? v : v + '@st.hcmuaf.edu.vn') : '';
+    }
+    function resetAdminForm() {
+      document.getElementById('adm-quick-mssv').value = '';
+      document.getElementById('adm-email').value = '';
+      document.getElementById('adm-pass').value = 'Abc@1234';
+      document.getElementById('adm-name').value = '';
+      document.getElementById('adm-role-lop').value = 'P1|DH24QL';
+    }
+    async function loadAdminsList() {
+      try {
+        const res = await apiPost('getAdmins', { currentRole });
+        const tbody = document.getElementById('admins-tbody');
+        const list = (res && res.admins) ? res.admins : [];
+        tbody.innerHTML = list.map((adm, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td class="text-start">${adm.email}</td>
+            <td><code>${adm.matKhau}</code></td>
+            <td class="text-start fw-semibold">${adm.hoTen}</td>
+            <td><span class="badge ${adm.taiKhoan === 'P0' ? 'bg-danger' : 'bg-primary'}">${adm.taiKhoan}</span></td>
+            <td><span class="badge bg-info text-dark">${adm.lopPhuTrach === 'ALL' ? 'Tất cả lớp' : adm.lopPhuTrach}</span></td>
+            <td>
+              <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 me-1" onclick='sendEmail(${JSON.stringify(adm)})' title="Gửi email"><i class="fas fa-envelope"></i></button>
+              <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 me-1" onclick='editAdmin(${JSON.stringify(adm)})' title="Sửa"><i class="fas fa-edit"></i></button>
+              ${adm.email.toLowerCase() === currentEmail.toLowerCase() ? '' : `<button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="delAdmin('${adm.email}')" title="Xóa"><i class="fas fa-trash"></i></button>`}
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        toast('error', 'Lỗi kết nối', 'Không tải được danh sách quản trị!');
+      }
+    }
+    function editAdmin(adm) {
+      document.getElementById('adm-email').value = adm.email;
+      document.getElementById('adm-pass').value = adm.matKhau;
+      document.getElementById('adm-name').value = adm.hoTen;
+      const val = adm.taiKhoan === 'P0' ? 'P0|ALL' : `P1|${adm.lopPhuTrach}`;
+      document.getElementById('adm-role-lop').value = val;
+    }
+    async function saveAdminAccount() {
+      const [role, lop] = document.getElementById('adm-role-lop').value.split('|');
+      const payload = {
+        email: document.getElementById('adm-email').value.trim(),
+        matKhau: document.getElementById('adm-pass').value.trim(),
+        hoTen: document.getElementById('adm-name').value.trim(),
+        taiKhoan: role,
+        lopPhuTrach: lop
+      };
+      try {
+        const res = await apiPost('saveAdmin', { payload, currentRole });
+        toast(res.success ? 'success' : 'error', res.success ? 'Thành công' : 'Lỗi', res.message);
+        if (res.success) { resetAdminForm(); loadAdminsList(); }
+      } catch (err) {
+        toast('error', 'Lỗi kết nối', 'Không lưu được tài khoản!');
+      }
+    }
+    function delAdmin(email) {
+      Swal.fire({ title: `Xóa tài khoản ${email}?`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Xóa', cancelButtonText: 'Hủy' }).then(async r => {
+        if (r.isConfirmed) {
+          const res = await apiPost('deleteAdmin', { targetEmail: email, currentRole, currentAdminEmail: currentEmail });
+          toast(res.success ? 'success' : 'error', res.message);
+          loadAdminsList();
+        }
+      });
+    }
+    function sendEmail(adm) {
+      Swal.fire({ title: 'Gửi email cấp quyền?', text: `Gửi thông tin đăng nhập tới ${adm.email}?`, icon: 'question', showCancelButton: true, confirmButtonColor: '#198754', confirmButtonText: 'Gửi ngay' }).then(async r => {
+        if (r.isConfirmed) {
+          const res = await apiPost('sendRoleEmail', { admInfo: adm, currentRole });
+          toast(res.success ? 'success' : 'error', res.message);
+        }
+      });
+    }
+    function openChangePasswordModal() {
+      Swal.fire({
+        title: 'Đổi mật khẩu P1',
+        html: `<input type="password" id="old-p" class="swal2-input" placeholder="Mật khẩu hiện tại"><input type="password" id="new-p" class="swal2-input" placeholder="Mật khẩu mới (>= 6 ký tự)">`,
+        showCancelButton: true, confirmButtonColor: '#0f5132', confirmButtonText: 'Lưu',
+        preConfirm: () => ({ o: document.getElementById('old-p').value.trim(), n: document.getElementById('new-p').value.trim() })
+      }).then(async r => {
+        if (r.isConfirmed) {
+          const res = await apiPost('changeOwnPassword', { email: currentEmail, oldPassword: r.value.o, newPassword: r.value.n });
+          toast(res.success ? 'success' : 'error', res.message);
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const s = JSON.parse(localStorage.getItem(ADMIN_KEY) || '{}');
+        if (s.email) document.getElementById('cred-email').value = s.email;
+        if (s.pass) document.getElementById('cred-pass').value = s.pass;
+        if (s.auto && s.email && s.pass) submitLogin(true);
+      } catch (e) {}
+    });
+  </script>
 </body>
 </html>
